@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AYCA Show</title>
+<meta name="claude:search" content="AYCA Show, panel show director untuk rundown CAC 2026: countdown per sesi, play next, panduan visual, bumper dan lagu berikutnya, layar timer penuh, serta edit rundown. Tampilan modern gelap seperti stage timer.">
+<style>
+:root{color-scheme:dark;--bg:#141416;--card:#202024;--line:#36363d;--fg:#f4f4f5;--mute:#a1a1aa;--blue:#1d4ed8;--green:#22c55e;--amber:#f59e0b;--red:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0;margin-right:auto}
+button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #60a5fa}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px;align-items:start}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.box{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
+#nextBox{border:2px solid var(--blue)}
+#nextBox.standby{border-color:var(--amber);background:#3b2a08}
+h2{font-size:13px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.big{font-size:21px;font-weight:700;line-height:1.3}
+dl{margin:10px 0 0}dt{color:var(--mute);font-size:12px;margin-top:8px}dd{margin:0;white-space:pre-wrap}
+#timer{text-align:center}
+#count{font-size:clamp(72px,14vw,170px);font-weight:800;line-height:1.05}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.ctl .main{background:#15803d;border-color:#15803d;font-weight:700;min-width:120px}
+.ctl .nx{background:var(--blue);border-color:var(--blue);font-weight:700}
+.row{display:grid;grid-template-columns:52px 52px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.row.on{background:var(--blue)}.row.done{opacity:.5}
+.row small{display:block;opacity:.75}
+.edit{background:var(--card);border-radius:8px;padding:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edit label{font-size:12px;color:var(--mute)}.edit input,.edit textarea{width:100%;background:var(--bg);color:var(--fg);font-size:14px}
+.full{grid-column:1/-1}
+#stage{display:none;position:fixed;inset:0;background:#000;z-index:9;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4vw}
+#stage.open{display:flex}
+#sc{font-size:28vw;font-weight:800;line-height:1}#sm{font-size:5vw;font-weight:700;color:#fbbf24}
+#stage.black>*:not(button){visibility:hidden}
+#stage button{position:absolute;bottom:20px;right:20px;opacity:.4}#stage #bk{right:auto;left:20px}
+:root{--bg:#0d1020;--card:#181c31;--line:#2c3150;--fg:#f5f6ff;--mute:#9ea5c9;--blue:#5b5cf0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(900px 500px at 70% -10%,#2a2470 0,transparent 70%),radial-gradient(700px 500px at -10% 40%,#10304f 0,transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#0d1020d9;backdrop-filter:blur(14px);padding:14px 24px}
+h1{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}h1 small{font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#7c5cff,#22d3ee)}
+#clock{font-weight:700;font-size:18px;margin-right:6px}
+main{gap:20px;padding:20px 24px;max-width:1440px;margin:auto}
+.box{border:1px solid var(--line);border-radius:20px;padding:20px;background:#181c31cc;box-shadow:0 14px 36px #0005}
+#nextBox{border:1px solid #7c7dff;background:linear-gradient(150deg,#35308a,#1b1f3d)}
+#nextBox h2,#nextBox dt{color:#c7c9ff}
+#nextBox.standby{border-color:var(--amber);background:linear-gradient(150deg,#6b4808,#2a1d08)}
+#timer{padding:28px}#count{letter-spacing:-.04em;margin:6px 0 14px}
+.bar{height:10px}.bar i{border-radius:10px;box-shadow:0 0 16px currentColor}
+button,input,textarea{border-radius:12px}
+button{font-weight:600;transition:filter .15s}button:hover{filter:brightness(1.25)}
+.ctl{gap:10px;margin-top:22px}.ctl button{padding:12px 18px}
+.ctl .main{background:linear-gradient(135deg,#16a34a,#0d9488);border:0;min-width:150px}
+.ctl .nx{background:linear-gradient(135deg,#7c5cff,#3b82f6);border:0}
+.row{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#181c31b3;margin-bottom:8px}
+.row.on{background:linear-gradient(100deg,#4f46e5,#2563eb);border-color:#a5b4fc}
+.edit{border:1px solid var(--line);border-radius:16px}
+.row.ok{opacity:.45;padding:4px 16px;margin-bottom:4px;font-size:12px}
+.row.ok small{display:none}.row.ok button{padding:4px 10px}
+.row span:last-child{display:flex;gap:6px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<header>
+<h1><span class="logo"></span>AYCA Show<small>CAC 2026, Brand New Day</small></h1>
+<span id="clock"></span>
+<button id="full">Layar timer</button>
+<button id="editBtn">Edit rundown</button>
+</header>
+<main>
+<aside>
+<section class="box" id="nextBox"></section>
+<section class="box" id="nowBox"></section>
+<section class="box"><h2>Pesan di layar timer</h2><input id="msg" style="width:100%;background:var(--bg)" placeholder="Contoh: Sisa 5 menit ya Pak"></section>
+</aside>
+<div>
+<section class="box" id="timer">
+<div class="big" id="title"></div>
+<div id="count"></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="ctl">
+<button data-a="prev">Sebelumnya</button><button data-a="minus">−1 menit</button>
+<button class="main" data-a="toggle" id="play">Play</button>
+<button data-a="plus">+1 menit</button><button data-a="reset">Ulang</button>
+<button class="nx" data-a="next">Play next</button>
+</div>
+<p id="est" style="margin:12px 0 0;color:var(--mute)"></p>
+</section>
+<section id="list"></section>
+</div>
+</main>
+<div id="stage"><div class="big" id="st"></div><div id="sc"></div><div id="sm"></div><button id="bk">Blackout</button><button id="close">Tutup</button></div>
+<script>
+const F=['min','name','pic','visual','bumper','song','note'],L=['Durasi (menit)','Activity','PIC','Visual / cue MC','Bumper produksi','Lagu','Catatan'];
+const D=[
+[10,'Peserta masuk Ball Room Bukit Daun','Fahrian','Bumper peserta masuk ruangan','General / welcoming bumper','Fun Fair Happy','Manager Regional & Area masuk duluan. Peserta Area Kediri dulu, lalu Madiun.'],
+[5,'Lighting show / opening','MC','Bumper sebelum opening MC, voice over memanggil MC','Bumper opening (lighting show), berakhir di KV Brand New Day, 1 menit','MC ON tipis','Selamat datang, sapa Management Zone (P. Mursid), info tema Brand New Day, duel yel 2x antar Area.'],
+[5,'Opening speech Pak Mursid (MCCDZ)','Pak Mursid','MC present Pak Mursid','Bumper Pak Mursid (foto dan jabatan)','OFF',''],
+[10,'Video AKAMSI','MC','MC present video AKAMSI','','','Video dari HQ, masih on progress. Catatan: pakai frame atau tidak?'],
+[45,'Strategic Direction & CC Brand A','Bu Oxa','MC present Bu Oxa, bumper Bu Oxa','Bumper Bu Oxa','OFF',''],
+[50,'Presentation CC DSS','Pak Bakhrul Effendi','MC present Pak BE, bumper Pak BE','Bumper Bakhrul','',''],
+[15,'Coffee break','','Musik tema Brand New Day','General','Happy Happy','Usher atur snack Jepang per meja.'],
+[50,'Presentation CC Marlboro','Pak Anggit El Pramu','MC info gimmick Golden Breeze jangan disentuh dulu, lalu present Pak Anggit + bumper','Bumper Pak Anggit','',''],
+[30,'Presentation SFP','Bu Oxa','MC present Bu Oxa, bumper Bu Oxa. SETELAH SLIDE 16: bumper Golden Breeze moment','Bumper Bu Oxa','','Ada ceremony Terea Breeze di tengah presentasi. Cek: video terpisah atau include di PPT?'],
+[45,'Presentation CCI','Pak Cecep Ramdhani','MC present Pak Cecep, bumper Pak Cecep','Bumper Pak Cecep','',''],
+[45,'Ishoma','MC','Musik tema Brand New Day','General','','MC persilakan makan siang dan sholat. Usher siapkan gimmick End Year per meja.'],
+[30,'Presentation RTM Genesis','Pak Cecep Ramdhani','MC present Pak Cecep, bumper Pak Cecep','Bumper Pak Cecep','',''],
+[10,'Video Kaleidoskop 2026 versi Area','','Putar video kaleidoskop','','','Video dibuat Edwin dan Bagas. Pastikan file sudah ready.'],
+[30,'Brand New Day Move','MC','Kuis Kahoot, lalu bumper pemenang games','Bumper 3 games','','1. Brand New Quiz (Kahoot, individu, 3 pemenang)\n2. Picturing The New Days (prompt AI, grup)\n3. The Future of Sampoerna (prompt AI, grup)\n4. Pengumuman pemenang: tampilkan output pemenang game 2 dan 3\nCek capture card (Pak Anang) dan gambar referensi.'],
+[10,'Area awarding','MC','MC present award per kategori: PMI DNA, 5T, OTS','Bumper award per kategori (cek drive / tahun lalu)','','Urutan panggil: PMI DNA, 5T, OTS.'],
+[5,'End Year Berkah','MC','Bumper End Year Berkah','Bumper End Year Berkah','','Semua berdiri, angkat gimmick, ucapkan terima kasih ke Bu Shelly.'],
+[10,'Commitment moment','MC + Manager','Bumper closing','Bumper closing','','Pak Anggit panggil Team Kediri, Bu Oxa panggil Team Madiun, lalu All Team MANDIRI: “READY FOR BRAND NEW DAY”.']
+].map(a=>Object.fromEntries(F.map((k,i)=>[k,a[i]])));
+const KEY='cac2026',$=id=>document.getElementById(id);
+const fresh=()=>({cues:structuredClone(D),start:'08:00',i:0,run:false,rem:D[0].min*60,end:0,began:false,msg:''});
+let S=fresh(),editing=false,armed=-1,wipe=false;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.cues.length)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const left=()=>S.run?(S.end-Date.now())/1000:S.rem;
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+const base=()=>{const[h,m]=S.start.split(':').map(Number);return h*60+m};
+const fmt=s=>{const o=s<0,t=o?Math.floor(-s):Math.ceil(s),h=Math.floor(t/3600),m=Math.floor(t/60)%60;return(o&&t?'+':'')+(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(t%60).padStart(2,'0')};
+const nextI=()=>S.cues.findIndex((q,i)=>i>S.i&&!q.ok);
+function setLeft(s){S.rem=s;if(S.run)S.end=Date.now()+s*1000}
+function go(i,play){if(i<0||i>=S.cues.length)return;S.i=i;S.run=play;if(play)S.began=true;setLeft(S.cues[i].min*60);armed=-1;render()}
+function act(a){
+if(a=='toggle'){const s=left();S.run=!S.run;S.began=true;setLeft(s);save();tick()}
+else if(a=='next')go(nextI(),true);
+else if(a=='prev')go(S.i-1,false);
+else if(a=='reset')go(S.i,false);
+else{setLeft(left()+(a=='plus'?60:-60));save();tick()}}
+const info=(c,keys)=>'<dl>'+keys.map(k=>c[k]?`<dt>${L[F.indexOf(k)]}</dt><dd>${esc(c[k])}</dd>`:'').join('')+'</dl>';
+function render(){
+const c=S.cues[S.i],n=S.cues[nextI()];
+$('title').textContent=c.name;
+$('nextBox').innerHTML='<h2>Siapkan berikutnya</h2>'+(n?`<div class="big">${esc(n.visual||n.bumper||n.name)}</div><p style="margin:8px 0 0">${esc(n.name)} (${n.min} menit)</p>`+info(n,['bumper','song','pic']):'<div class="big">Ini sesi terakhir</div>');
+$('nowBox').innerHTML='<h2>Sedang berjalan</h2>'+info(c,['visual','bumper','song','pic','note']);
+let t=base();
+$('list').innerHTML=S.cues.map((q,i)=>{const at=hm(t);t+=+q.min;
+if(editing)return`<div class="edit"><b class="full">${i+1}. mulai ${at}</b>`+F.map((k,j)=>`<label class="${k=='note'?'full':''}">${L[j]}${k=='note'?`<textarea rows="3" data-i="${i}" data-k="${k}">${esc(q[k])}</textarea>`:`<input data-i="${i}" data-k="${k}" ${k=='min'?'type="number" min="1"':''} value="${esc(q[k])}">`}</label>`).join('')+`<div class="full"><button data-e="up" data-i="${i}">Naikkan</button> <button data-e="down" data-i="${i}">Turunkan</button> <button data-e="del" data-i="${i}">Hapus</button></div></div>`;
+return`<div class="row ${i==S.i?'on':''} ${q.ok?'ok':''}"><b>${at}</b><span>${q.min} mnt</span><div><b>${esc(q.name)}</b><small>${esc([q.pic,q.visual].filter(Boolean).join(' | '))}</small></div><span><button data-e="ok" data-i="${i}" aria-pressed="${!!q.ok}">${q.ok?'✓ Selesai':'☐ Checklist'}</button><button data-e="play" data-i="${i}">${armed==i?'Klik lagi':'Play'}</button></span></div>`}).join('');
+if(editing)$('list').innerHTML=`<div class="edit"><label>Jam mulai acara<input type="time" id="start" value="${S.start}"></label><div style="align-self:end"><button data-e="add">Tambah sesi</button> <button data-e="wipe">${wipe?'Klik lagi untuk reset':'Reset ke data Sheets'}</button></div></div>`+$('list').innerHTML;
+save();tick()}
+function tick(){
+const c=S.cues[S.i],s=left(),p=Math.max(0,Math.min(1,s/(c.min*60))),col=s<=60?'#ef4444':s<=180?'#f59e0b':'#f4f4f5';
+$('count').textContent=$('sc').textContent=fmt(s);
+$('count').style.color=$('sc').style.color=col;
+$('fill').style.cssText=`width:${p*100}%;background:${s<=60?'var(--red)':s<=180?'var(--amber)':'var(--green)'}`;
+$('play').textContent=S.run?'Pause':'Play';
+$('nextBox').classList.toggle('standby',S.run&&s<=60);
+$('st').textContent=c.name;$('sm').textContent=S.msg;
+const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+$('clock').textContent=d.toLocaleTimeString('en-GB');
+const rest=S.cues.slice(S.i+1).filter(q=>!q.ok).reduce((a,q)=>a+ +q.min,0),plan=base()+S.cues.reduce((a,q)=>a+ +q.min,0),est=now+Math.max(0,s)/60+rest,df=Math.round(est-plan);
+$('est').textContent=S.began?`Estimasi selesai ${hm(est)}, ${df>0?'telat '+df+' menit':df<0?'lebih cepat '+-df+' menit':'sesuai jadwal'} (rencana ${hm(plan)})`:`Jadwal ${S.start} sampai ${hm(plan)}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{a,e:x}=b.dataset,i=+b.dataset.i,C=S.cues;
+if(a)return act(a);if(!x)return;
+if(x=='play'){if(S.run&&armed!=i){armed=i;return render()}return go(i,true)}
+if(x=='wipe'){if(!wipe){wipe=true;return render()}S=fresh();wipe=false;$('msg').value=''}
+if(x=='ok')C[i].ok=!C[i].ok;
+if(x=='add')C.push({min:5,name:'Sesi baru',pic:'',visual:'',bumper:'',song:'',note:''});
+if(x=='del'){if(C.length<2)return;if(b.textContent!='Klik lagi'){b.textContent='Klik lagi';return}C.splice(i,1);if(i<S.i)S.i--;else if(i==S.i){S.i=Math.min(i,C.length-1);S.run=false;S.rem=C[S.i].min*60}}
+if(x=='up'||x=='down'){const j=i+(x=='up'?-1:1);if(!C[j])return;[C[i],C[j]]=[C[j],C[i]];if(S.i==i)S.i=j;else if(S.i==j)S.i=i}
+render()});
+$('list').addEventListener('change',e=>{const t=e.target,{i,k}=t.dataset;
+if(t.id=='start'&&t.value)S.start=t.value;
+else if(k){const q=S.cues[i];if(k=='min'){const v=Math.max(1,+t.value||1);if(+i==S.i)setLeft(left()+(v-q.min)*60);q.min=v}else q[k]=t.value}
+save();if(k!='min'&&t.id!='start'){const y=$('list').innerHTML;} 
+const c=S.cues[S.i];$('title').textContent=c.name;tick()});
+$('editBtn').onclick=()=>{editing=!editing;wipe=false;$('editBtn').textContent=editing?'Selesai edit':'Edit rundown';render();if(editing)$('list').scrollIntoView()};
+$('msg').value=S.msg;$('msg').oninput=e=>{S.msg=e.target.value;save();tick()};
+$('full').onclick=()=>{$('stage').classList.add('open');$('stage').requestFullscreen?.().catch(()=>{})};
+$('close').onclick=()=>{$('stage').classList.remove('open');if(document.fullscreenElement)document.exitFullscreen()};
+$('bk').onclick=()=>$('stage').classList.toggle('black');
+document.addEventListener('keydown',e=>{if(editing||e.target.closest('input,textarea,button')||e.repeat)return;
+const a={Space:'toggle',ArrowRight:'next',ArrowLeft:'prev'}[e.code];if(a){e.preventDefault();act(a)}});
+render();setInterval(tick,250);
+</script>
+</body>
+</html>
