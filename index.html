@@ -398,7 +398,7 @@ let EV=LS.get('ayca:events');
 if(!Array.isArray(EV)){
   const old=LS.get('cac2026');
   const s=old&&Array.isArray(old.cues)&&old.cues.length?old:fresh(structuredClone(D),'08:00');
-  EV=[{id:'cac2026',name:'CAC 2026, Brand New Day',date:'',venue:'Ball Room Bukit Daun',seed:'cac',created:Date.now(),opened:0}];
+  EV=[{id:'cac2026',name:'CAC 2026, Brand New Day',date:'',venue:'Ball Room Gaharu Bukit Daun',seed:'cac',created:Date.now(),opened:0}];
   LS.set('ayca:ev:cac2026',s);LS.set('ayca:events',EV);
 }
 const saveEV=()=>flagSave(LS.set('ayca:events',EV));
@@ -478,6 +478,7 @@ function renderHome(){
           <button class="btn btn-sm" data-h="del" data-id="${esc(e.id)}">Hapus event</button>
         </div></li>`}).join('')+'</ol>';
   }
+  if(!EV.some(x=>x.id==='cac2026'))$('evList').insertAdjacentHTML('beforeend','<div class="panel emptyev"><h3>Pulihkan event CAC 2026</h3><p>Event CAC 2026 tidak ada di daftar. Klik untuk membuatnya lagi dengan rundown dari Excel Final.</p><button class="btn btn-play" id="restoreCac">Pulihkan CAC 2026</button></div>');
   const keep=$('nfCopy').value;
   $('nfCopy').innerHTML='<option value="">Kosong, mulai dari 1 sesi</option>'+list.map(e=>`<option value="${esc(e.id)}">Salin rundown dari ${esc(e.name)}</option>`).join('');
   if(list.some(e=>e.id===keep))$('nfCopy').value=keep;
@@ -505,6 +506,12 @@ $('evList').addEventListener('click',e=>{
   s.cues.forEach(q=>{if(q.music&&refs(q.music.id)===0)delMusic(q.music.id)});
   renderHome();
   const next=document.querySelector('#evList .btn-play');(next||$('nfName')).focus();
+});
+
+$('evList').addEventListener('click',e=>{
+  if(!e.target.closest('#restoreCac'))return;
+  EV.push({id:'cac2026',name:'CAC 2026, Brand New Day',date:'',venue:'Ball Room Gaharu Bukit Daun',created:Date.now(),opened:0});
+  saveEV();flagSave(LS.set('ayca:ev:cac2026',fresh(structuredClone(D),'08:00')));renderHome();
 });
 
 /* ---------- Panel kontrol ---------- */
