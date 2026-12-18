@@ -284,6 +284,8 @@ h1 a{background:none;-webkit-background-clip:border-box;background-clip:border-b
 h1 a b{font-family:var(--display);font-weight:700;vertical-align:middle;letter-spacing:.02em}
 h1 a{display:inline-block;border-radius:12px;padding:2px 6px;transition:background .15s,transform .15s}h1 a:hover{background:#ffe6001f;transform:translateY(-1px)}h1 a .logo{margin-right:0}
 .row{padding-left:56px}
+.edit.one{margin:6px 0 10px;border-color:var(--yellow)}
+.btn-edit{display:inline-flex;align-items:center;gap:5px}
 .grip{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--mute);cursor:grab;touch-action:none}
 .grip:hover,.grip:focus-visible{color:var(--yellow);border-color:var(--yellow)}
 .grip svg{width:20px;height:20px}
@@ -346,6 +348,7 @@ body.dnd,body.dnd *{cursor:grabbing!important;user-select:none}
     <div class="ctl sec">
       <button class="btn" data-a="prev">Sebelumnya <kbd>←</kbd></button>
       <button class="btn" data-a="minus">−1 menit</button>
+      <button class="btn" data-a="last10" title="Loncat ke 10 detik terakhir sesi ini">10 detik lagi</button>
       <button class="btn" data-a="plus">+1 menit</button>
       <button class="btn" data-a="reset">Ulang sesi</button>
     </div>
@@ -466,7 +469,7 @@ const delMusic=id=>idb('readwrite',s=>s.delete(id)).catch(()=>{});
 const refs=id=>EV.reduce((n,e)=>n+(e.id===CUR?S:loadS(e.id)).cues.filter(q=>q.music&&q.music.id===id).length,0);
 
 /* ---------- State ---------- */
-let CUR=null,S=null,view='home',editing=false,armed=-1,wipe=false,pendingEdit=false;
+let CUR=null,S=null,view='home',editing=false,armed=-1,wipe=false,pendingEdit=false,editRow=-1;
 const mBusy={},mErr={};
 const save=()=>{if(CUR)flagSave(LS.set('ayca:ev:'+CUR,S))};
 const curEv=()=>EV.find(e=>e.id===CUR);
@@ -482,6 +485,7 @@ function act(a){
   else if(a=='next')go(nextI(),true);
   else if(a=='prev')go(S.i-1,false);
   else if(a=='reset')go(S.i,false);
+  else if(a=='last10'){if(left()>10)setLeft(10);save();tick()}
   else{setLeft(left()+(a=='plus'?60:-60));save();tick()}}
 
 /* ---------- Routing: #/ = home, #/event/<id> = panel kontrol ---------- */
@@ -497,7 +501,7 @@ function showHome(){
   renderHome();window.scrollTo(0,0);
 }
 function openEvent(id){
-  if(CUR!==id){if(CUR)save();stopDeck();CUR=id;S=loadS(id);armed=-1;wipe=false;editing=false;for(const k in mBusy)delete mBusy[k];for(const k in mErr)delete mErr[k]}
+  if(CUR!==id){if(CUR)save();stopDeck();CUR=id;S=loadS(id);armed=-1;wipe=false;editing=false;editRow=-1;for(const k in mBusy)delete mBusy[k];for(const k in mErr)delete mErr[k]}
   if(pendingEdit){editing=true;pendingEdit=false}
   const e=curEv();e.opened=Date.now();saveEV();
   setView('show');$('evName').textContent=e.name;document.title=e.name+' | AYCA Show';
@@ -596,9 +600,9 @@ function render(){
   meta();
   let t=base();
   let html=S.cues.map((q,i)=>{const at=hm(t);t+=+q.min;
-    if(editing)return`<div class="edit"><b class="full cueh">${i+1}. Mulai ${at}</b>`+F.map((k,j)=>`<label class="${k=='note'||k=='name'?'full':''}">${L[j]}${k=='note'?`<textarea class="field" rows="3" data-i="${i}" data-k="${k}">${esc(q[k])}</textarea>`:`<input class="field" data-i="${i}" data-k="${k}" ${k=='min'?'type="number" min="1" inputmode="numeric"':''} value="${esc(q[k])}">`}</label>`).join('')+musicField(q,i)+`<div class="full row-acts"><button class="btn btn-sm" data-e="up" data-i="${i}" ${i==0?'disabled':''}>Naikkan</button><button class="btn btn-sm" data-e="down" data-i="${i}" ${i==S.cues.length-1?'disabled':''}>Turunkan</button><button class="btn btn-sm" data-e="del" data-i="${i}" ${S.cues.length<2?'disabled':''}>Hapus sesi</button></div></div>`;
+    if(editing||editRow===i)return`<div class="edit${editing?'':' one'}"><b class="full cueh">${i+1}. Mulai ${at}</b>`+F.map((k,j)=>`<label class="${k=='note'||k=='name'?'full':''}">${L[j]}${k=='note'?`<textarea class="field" rows="3" data-i="${i}" data-k="${k}">${esc(q[k])}</textarea>`:`<input class="field" data-i="${i}" data-k="${k}" ${k=='min'?'type="number" min="1" inputmode="numeric"':''} value="${esc(q[k])}">`}</label>`).join('')+musicField(q,i)+`<div class="full row-acts"><button class="btn btn-sm" data-e="up" data-i="${i}" ${i==0?'disabled':''}>Naikkan</button><button class="btn btn-sm" data-e="down" data-i="${i}" ${i==S.cues.length-1?'disabled':''}>Turunkan</button><button class="btn btn-sm" data-e="del" data-i="${i}" ${S.cues.length<2?'disabled':''}>Hapus sesi</button>${editing?'':`<button class="btn btn-sm btn-play" data-e="rdone">Selesai edit</button>`}</div></div>`;
     const meta2=[q.pic,q.visual,q.music?'Musik: '+q.music.name:''].filter(Boolean).join(' | ');
-    return`<li class="row" data-row="${i}"><button class="grip" type="button" aria-label="Geser sesi ${i+1}, pakai panah atas atau bawah untuk pindah urutan" title="Seret untuk pindah urutan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><span class="tc">${at}</span><span class="dur">${q.min} mnt</span><div class="what"><b>${esc(q.name)}</b><small>${esc(meta2)}</small></div><span class="acts"><button class="btn btn-sm" data-e="ok" data-i="${i}" aria-pressed="${!!q.ok}">${q.ok?'✓ Selesai':'Centang'}</button>${q.music?`<button class="btn btn-sm" data-e="mplay" data-i="${i}">Musik</button>`:''}<button class="btn btn-sm" data-e="play" data-i="${i}">${armed==i?'Klik lagi':'Play'}</button></span></li>`}).join('');
+    return`<li class="row" data-row="${i}"><button class="grip" type="button" aria-label="Geser sesi ${i+1}, pakai panah atas atau bawah untuk pindah urutan" title="Seret untuk pindah urutan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><span class="tc">${at}</span><span class="dur">${q.min} mnt</span><div class="what"><b>${esc(q.name)}</b><small>${esc(meta2)}</small></div><span class="acts"><button class="btn btn-sm btn-edit" data-e="redit" data-i="${i}" aria-label="Edit sesi ${i+1}" title="Edit sesi ini"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Edit</button><button class="btn btn-sm" data-e="ok" data-i="${i}" aria-pressed="${!!q.ok}">${q.ok?'✓ Selesai':'Centang'}</button>${q.music?`<button class="btn btn-sm" data-e="mplay" data-i="${i}">Musik</button>`:''}<button class="btn btn-sm" data-e="play" data-i="${i}">${armed==i?'Klik lagi':'Play'}</button></span></li>`}).join('');
   if(editing)html=`<div class="edit evset"><b class="full">Info event</b><label class="full">Nama event<input class="field" data-ev="name" value="${esc(e.name)}"></label><label>Tanggal<input class="field" type="date" data-ev="date" value="${esc(e.date)}"></label><label>Lokasi<input class="field" data-ev="venue" value="${esc(e.venue)}"></label><label>Jam mulai acara<input class="field" type="time" id="start" value="${S.start}"></label><div class="row-acts" style="align-self:end"><button class="btn btn-sm" data-e="add">Tambah sesi</button>${e.seed==='cac'?`<button class="btn btn-sm" data-e="wipe">${wipe?'Klik lagi untuk reset':'Reset ke data Sheets'}</button>`:''}</div></div>`+html;
   else html=`<ol class="rows">${html}</ol>`;
   $('list').innerHTML=html;
@@ -726,6 +730,8 @@ document.addEventListener('click',e=>{
   const{a,e:x}=b.dataset,i=+b.dataset.i,C=S.cues;
   if(a)return act(a);if(!x)return;
   let fi=i;
+  if(x=='redit'){editRow=editRow===i?-1:i;render();const f=document.querySelector(`[data-i="${i}"][data-k="name"]`);if(f)f.focus();return}
+  if(x=='rdone'){editRow=-1;render();return}
   if(x=='mplay'){if(playing()&&deck.cue===i&&C[i].music&&deck.key===C[i].music.id)stopAu();else loadDeck(i,true);return}
   if(x=='mpick'){const f=document.querySelector(`[data-mf="${i}"]`);if(f){f.value='';f.click()}return}
   if(x=='mdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Klik lagi';return}
@@ -738,17 +744,17 @@ document.addEventListener('click',e=>{
   if(x=='ok')C[i].ok=!C[i].ok;
   if(x=='add')C.push({min:5,name:'Sesi baru',pic:'',visual:'',bumper:'',song:'',note:''});
   if(x=='del'){if(C.length<2)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Klik lagi';return}
-    const gone=C.splice(i,1)[0];if(i<S.i)S.i--;else if(i==S.i){S.i=Math.min(i,C.length-1);S.run=false;S.rem=C[S.i].min*60}
+    const gone=C.splice(i,1)[0];editRow=-1;if(i<S.i)S.i--;else if(i==S.i){S.i=Math.min(i,C.length-1);S.run=false;S.rem=C[S.i].min*60}
     if(gone.music){if(deck.key===gone.music.id){deck.tok++;unload()}deck.cue=-1;if(refs(gone.music.id)===0)delMusic(gone.music.id)}
     for(const k in mBusy)delete mBusy[k];for(const k in mErr)delete mErr[k]}
   if(x=='up'||x=='down'){const j=i+(x=='up'?-1:1);if(!C[j])return;[C[i],C[j]]=[C[j],C[i]];
     if(S.i==i)S.i=j;else if(S.i==j)S.i=i;
-    if(deck.cue==i)deck.cue=j;else if(deck.cue==j)deck.cue=i;fi=j}
+    if(deck.cue==i)deck.cue=j;else if(deck.cue==j)deck.cue=i;fi=j;if(editRow===i)editRow=j}
   render();refocus(x,fi);
 });
 /* ---------- Geser urutan sesi ---------- */
 function moveCue(from,to){
-  const C=S.cues;if(from===to||to<0||to>=C.length)return;
+  const C=S.cues;if(from===to||to<0||to>=C.length)return;editRow=-1;
   const rm=k=>k===from?to:(from<to&&k>from&&k<=to)?k-1:(from>to&&k>=to&&k<from)?k+1:k;
   C.splice(to,0,C.splice(from,1)[0]);
   S.i=rm(S.i);if(deck.cue>=0)deck.cue=rm(deck.cue);if(armed>=0)armed=rm(armed);
@@ -806,7 +812,7 @@ $('list').addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if
 window.addEventListener('dragover',e=>{if(e.dataTransfer&&e.dataTransfer.types.includes('Files'))e.preventDefault()});
 window.addEventListener('drop',e=>{if(!e.target.closest||!e.target.closest('[data-drop]'))e.preventDefault()});
 
-$('editBtn').onclick=()=>{editing=!editing;wipe=false;render();if(editing)$('rundown').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('editBtn').onclick=()=>{editing=!editing;editRow=-1;wipe=false;render();if(editing)$('rundown').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('msg').oninput=e=>{S.msg=e.target.value;save();tick()};
 let opener=null;
 function openStage(){const a=document.activeElement;opener=a&&a!==document.body&&a!==$('stage')?a:$('full');$('stage').classList.add('open');$('stage').focus();$('stage').requestFullscreen?.().catch(()=>{})}
