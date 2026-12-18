@@ -240,7 +240,48 @@ footer kbd{font:600 12px/1 var(--text);padding:3px 6px;border:1px solid var(--li
 .sbtns .btn{background:#111;border-color:#333}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.btn:active:not(:disabled){transform:none}}
+/* ---------- Tema event modern ---------- */
+:root{--bg:#090a1a;--panel:#12142b;--raise:#1a1d3a;--line:#2a2e57;--line-2:#3d4380;--fg:#f4f5ff;--mute:#9fa5d4;--r-panel:22px;--r-ctl:14px;--r-tag:99px;--display:'Space Grotesk','Plus Jakarta Sans',system-ui,sans-serif;--text:'Plus Jakarta Sans',system-ui,sans-serif;--grad:linear-gradient(135deg,#7c5cff,#22d3ee)}
+body{background:radial-gradient(1000px 600px at 85% -10%,#3a2a9a77,transparent 70%),radial-gradient(800px 600px at -5% 30%,#0e5a7a66,transparent 70%),radial-gradient(700px 500px at 60% 110%,#a3206a55,transparent 70%),var(--bg);background-attachment:fixed;font-variant-numeric:tabular-nums}
+header{background:#090a1acc;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+h1{letter-spacing:-.03em;font-weight:700}h1 a{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{background:linear-gradient(160deg,#171a3acc,#101226cc);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:0 20px 50px #0007,inset 0 1px 0 #ffffff14;backdrop-filter:blur(10px)}
+.btn{border-radius:var(--r-ctl);font-weight:700;transition:transform .12s,filter .15s}.btn:hover:not(:disabled){filter:brightness(1.2);transform:translateY(-1px)}
+.btn-play{background:linear-gradient(135deg,#7c5cff,#3b82f6)!important;border-color:transparent!important;box-shadow:0 8px 24px #5b5cf066;color:#fff}
+.btn-take{background:linear-gradient(135deg,#ff4d8d,#ff8a3d)!important;border-color:transparent!important;box-shadow:0 8px 24px #ff4d8d55;color:#fff}
+.tag{border-radius:99px;font-weight:800;letter-spacing:.08em}
+#count{font-weight:700;letter-spacing:-.04em;text-shadow:0 0 60px #7c5cff77}
+#program[data-state=live] #count{text-shadow:0 0 70px #30d15877}
+.bar{height:12px;border-radius:99px}.bar i{border-radius:99px}
+#nextBox{background:linear-gradient(150deg,#3a2aa0,#14163a)!important;border-color:#8b7bff!important}
+#nextBox.standby{background:linear-gradient(150deg,#8a5a08,#2a1b06)!important;border-color:var(--amber)!important}
+.row{border-radius:16px;border:1px solid var(--line);background:#14162dcc}
+.row.on{background:linear-gradient(100deg,#5b3df0,#2563eb)!important;border-color:#b3a8ff;box-shadow:0 10px 30px #5b3df066}
+.row.ok{opacity:.4}
+.ev{border-radius:22px;background:linear-gradient(160deg,#181b3d,#101226);border:1px solid var(--line)}.ev.live,.ev.feat{border-color:#8b7bff}
+.field{border-radius:12px;background:#0b0c20}
+footer{backdrop-filter:blur(12px)}
+/* ---------- Palet Jabfest: hitam, kuning, biru ---------- */
+:root{--bg:#050505;--panel:#0e0e0e;--raise:#171717;--line:#2a2a2a;--line-2:#454545;--fg:#f6f6f0;--mute:#a9a9a0;--yellow:#ffe600;--blue:#2f7fb5;--deep:#0a2236;--green:#3d9ad8;--amber:#ffe600;--red:#ffffff}
+body{background:radial-gradient(900px 600px at 90% -10%,#2f7fb540,transparent 70%),radial-gradient(900px 500px at 0% 115%,#ffe60026,transparent 70%),#050505;background-attachment:fixed}
+header{background:#050505e6;border-bottom:2px solid var(--yellow)}
+h1 a{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--yellow)}
+.panel{background:#0e0e0e;border:1px solid var(--line);box-shadow:0 18px 40px #000a}
+.btn-play{background:var(--yellow)!important;color:#000!important;box-shadow:0 8px 24px #ffe60040}
+.btn-take{background:var(--blue)!important;color:#fff!important;box-shadow:0 8px 24px #2f7fb555}
+#count{text-shadow:0 0 50px #ffe60030}
+#program[data-state=live] #count{text-shadow:0 0 60px #3d9ad855}
+#nextBox{background:linear-gradient(150deg,#14527f,var(--deep))!important;border-color:#4aa3de!important}
+#nextBox.standby{background:var(--yellow)!important;border-color:var(--yellow)!important}
+#nextBox.standby,#nextBox.standby *{color:#000!important}
+.row{background:#111;border-color:var(--line)}
+.row.on{background:var(--yellow)!important;border-color:var(--yellow);box-shadow:0 10px 30px #ffe60033}
+.row.on,.row.on b,.row.on small,.row.on .tc,.row.on .dur{color:#000!important}
+.row.on .btn{background:#000;color:var(--yellow);border-color:#000}
+.ev{background:#0e0e0e;border-color:var(--line)}.ev.live,.ev.feat{border-color:var(--yellow)}
+.field{background:#000}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
 </head>
 <body>
 <header>
@@ -359,19 +400,19 @@ const D=[
 [5, "MC Opening", "MC", "Bumper sebelum opening MC, Lighting play, smoke 1, setelah itu Voice over memanggil MC", "", "", "Menyampaikan Selamat datang ke peserta, Menyapa Management Zone (P. Mursid Affandy sebagai Manager Commercial Capability Development Zone) . Memberikan informasi ke peserta Terkait Tema CAC 2026 Brand New Day."],
 [2, "Video Opening Speech Bu Shelly", "MC", "Video Bu Shelly", "", "", "MC Present video Opening Speech dari Bu Shelly Wijaya"],
 [5, "Opening Speech Pak Mursid", "Pak Mursid Affandy", "", "", "", "MC Present Pak Mursid Affandy"],
-[40, "Video AKAMSI + Cerita Kita", "MC", "Video AKAMSI + Cerita Kita", "", "", "MC Present Video Akamsi, video AKAMSI terdapat infoyear end appreciation - good news - hint tahun depan - core chill wao - strategi 2027, video cerita kita, video cerita kita tentang heartwarming story serta ucapan terimakasih untuk 2026"],
+[35, "Video AKAMSI + Cerita Kita", "MC", "Video AKAMSI + Cerita Kita", "", "", "MC Present Video Akamsi, video AKAMSI terdapat infoyear end appreciation - good news - hint tahun depan - core chill wao - strategi 2027, video cerita kita, video cerita kita tentang heartwarming story serta ucapan terimakasih untuk 2026"],
 [35, "Presentation Strategic Direction & CC Brand DSS", "Bu Patricia Oxana", "MC Present Bu Patricia Oxana, Bumper bu Oxa, lighting play", "", "", "MC Present Bu Patricia Oxana, Bumper bu Oxa"],
 [30, "Presentation CC Marlboro & CC A Fam", "Pak Anggit El Pramu", "MC Present Pak Anggit El Pramu, Bumper Pak Anggit, lighting play", "", "", "MC Present Pak Anggit El Pramu, Bumper Pak Anggit"],
-[15, "Coffe Break", "", "Putar Musik tema Brand New Day", "", "Musik tema Brand New Day", "Atur snack jepang per meja oleh usher dan panitia"],
+[15, "Coffe Break", "", "Putar Musik tema Brand New Day", "", "", "Atur snack jepang per meja oleh usher dan panitia"],
 [30, "Presentation Cross Category Integration (CCI)", "Pak Cecep Ramdhani", "MC masuk menginformasikan terdapat gimmick Golden Breeze jangan disentuh terlebih dahulu, kemudian MC present Pak Anggit, Bumper Pak Anggit, lighting play", "", "", "MC masuk menginformasikan terdapat gimmick Golden Breeze jangan disentuh terlebih dahulu, kemudian MC present Pak Anggit, Bumnper Pak Anggit"],
-[50, "Presentation SFP", "Pak Bakhrul Effendi", "MC Present Pak Bakhrul, Bumper Pak Bakhrul, lighting play | Setelah slide 28 (Golden Breeze Moment): visual We Are Ready for Golden Breeze Pearl, lighting play, smoke 2", "", "", "Golden Breeze Moment (dilead Pak Bakhrul): setelah slide 28 akan dilaksanakan Golden Breeze Moment yang akan dilead oleh Pak Bakhrul, peserta diharap membuka gimmick Golden Breeze yang merupakan gantungan keberuntungan khas Jepang yang biasa disebut Omamori, didalamnya terdapat kertas commitment terhadap launching Terea Golden Breeze Pearl yang harus ditulis oleh para peserta kemudian dimasukkan kembali kedalam gantungan, setelah itu Pak Bakhrul berkata \"Area Mandiri\", Para peserta \" We are ready for Golden Breeze Pearl\" sambil mengangkat Omamori dan minuman Matcha"],
+[50, "Presentation SFP", "Pak Bakhrul Effendi", "MC Present Pak Bakhrul, Bumper Pak Bakhrul, lighting play | Golden Breeze Moment (setelah slide 28): visual We Are Ready for Golden Breeze Pearl, lighting play, smoke 2", "", "", "MC Present Pak Bakhrul, Bumper Pak Bakhrul | Golden Breeze Moment, Pak Bakhrul Effendi: setelah slide 28 akan dilaksanakan Golden Breeze Moment yang akan dilead oleh Pak Bakhrul, peserta diharap membuka gimmick Golden Breeze yang merupakan gantungan keberuntungan khas Jepang yang biasa disebut Omamori, didalamnya terdapat kertas commitment terhadap launching Terea Golden Breeze Pearl yang harus ditulis oleh para peserta kemudian dimasukkan kembali kedalam gantungan, setelah itu Pak Bakhrul berkata \"Area Mandiri\", Para peserta \" We are ready for Golden Breeze Pearl\" sambil mengangkat Omamori dan minuman Matcha"],
 [40, "Presentation RTM & Genesis (RE Context 2027)", "Pak Anggit El Pramu & Bu Oxa", "", "", "", "MC Present Pak Anggit El Pramu, dan Bu Patricia Oxana"],
-[60, "Ishoma", "MC", "Putar musik tema Brand New Day", "", "Musik tema Brand New Day", "MC mempersilahkan peserta untuk makan Siang dan sholat. Usher menyiapkan gimmick end year per meja."],
+[60, "Ishoma", "MC mempersilahkan peserta untuk makan Siang dan sholat", "usher menyiapkan gimmick end year per meja", "", "", "Putar Musik tema Brand New Day"],
 [5, "Pemutaran Video Kaleidoskop 2026 Versi Area (Mandiri)", "", "MC Present video kaleidoskop Kediri Madiun ,kediri terlebih dahulu, setelah itu madiun", "", "", ""],
-[30, "Brand New Day Move", "MC", "Visual games BND Move (urutan di catatan); bumper pemenang games", "", "", "MC Nge Lead Peserta untuk ngeluarkan Device nya. bikin group per meja, kasih nomor group per meja, captain grup yang akan mengirimkan foto hasil group games ke group wa captain\n1. Picturing The New Days (Prompt AI (Group)): Peserta diberi satu gambar referensi, Setiap group membuat prompt agar hasil gambar sesuai dengan referensi, Gambar tercepat dan termirip menjadi pemenang. 1 group pemenang\n2. The Future of Sampoerna (Prompt AI (Group)): Prompt bertema \"Seperti apa Sampoerna 50–100 tahun ke depan?\", Dinilai dari keunikan dan kreativitas, hasil output adalah gambar. 1 group pememnang\n3. Brand New Quiz (Kahoot Test (Individual)): Semua peserta wajib ikut Mission Intelegence Test. 3 pemenang\nPengumuman Pemenang Games (MC): dipanggil satu persatu sesuai games. bumper pemenang games, terutama output pemenang picturing of the new days dan the future of sampoerna"],
-[10, "Area Awarding", "MC", "MC Present by awarding by kategori, bumper by kategori", "", "", "MC Ngelead Area Awarding dengan Urutan, PMI DNA Award, 5T, dan OTS. Dipanggil sesuai urutannya : PMI DNA, 5T, OTS"],
-[5, "End Year Berkah", "MC", "bumper End Year Berkah, foto bu shelly, lighting play, smoke 3", "", "", "MC Ngelead End Year Berkah. semua peserta diminta berdiri semua dan menghadap ke belakang, para manager diatas panggung, dan mengangkat gimmick end Year Berkah serta mengucapkan \" Terimakasih Bu Shelly untuk tahun 2026, Kita siap untuk tahun 2027 \""],
-[10, "Commitment Moment", "MC", "bumper closing tulisan ready for brand new day, lighting play, smoke 4", "", "", "MC Memanggil manager untuk ngelead Commitment. Semua peserta diminta berdiri semua dan menghadap kebelakang, Pak Anggit maju dan Memanggil Team Kediri: \"Kediri\", All Team Kediri : \"Nyawiji.. Mrantasi.. , Kediri : Djajati. Dilanjutkan Bu Oxa memanggil Team Madiun , Madiunity : \"Gerak Gempur Glory..!!\". Kemudian All Manager memanggil all Team \"MANDIRI\", dijawab All Team : Mandiri \" READY FOR BRAND NEW DAY\". \"Bangga Sampoerna\""]
+[30, "Brand New Day Move", "MC Nge Lead Peserta untuk ngeluarkan Device nya", "", "", "", "bikin group per meja, kasih nomor group per meja, captain grup yang akan mengirimkan foto hasil group games ke group wa captain\n1. Picturing The New Days | Prompt AI (Group) | Peserta diberi satu gambar referensi, Setiap group membuat prompt agar hasil gambar sesuai dengan referensi, Gambar tercepat dan termirip menjadi pemenang | 1 group pemenang\n2. The Future of Sampoerna | Prompt AI (Group) | Prompt bertema \"Seperti apa Sampoerna 50–100 tahun ke depan?\", Dinilai dari keunikan dan kreativitas, hasil output adalah gambar | 1 group pememnang\n3. Brand New Quiz | Kahoot Test (Individual) | Semua peserta wajib ikut Mission Intelegence Test | 3 pemenang\nPengumuman Pemenang Games | MC | dipanggil satu persatu sesuai games | bumper pemenang games, terutama output pemenang picturing of the new days dan the future of sampoerna"],
+[10, "Area Awarding", "MC Ngelead Area Awarding dengan Urutan, PMI DNA Award, 5T, dan OTS", "MC Present by awarding by kategori, bumper by kategori", "", "", "Dipanggil sesuai urutannya : PMI DNA, 5T, OTS"],
+[5, "End Year Berkah", "MC Ngelead End Year Berkah", "bumper End Year Berkah, foto bu shelly, lighting play, smoke 3", "", "", "semua peserta diminta berdiri semua dan menghadap ke belakang, para manager diatas panggung, dan mengangkat gimmick end Year Berkah serta mengucapkan \" Terimakasih Bu Shelly untuk tahun 2026, Kita siap untuk tahun 2027 \""],
+[10, "Commitment Moment", "MC Memanggil manager untuk ngelead Commitment", "bumper closing tulisan ready for brand new day, lighting play, smoke 4", "", "", "Semua peserta diminta berdiri semua dan menghadap kebelakang, Pak Anggit maju dan Memanggil Team Kediri: \"Kediri\", All Team Kediri : \"Nyawiji.. Mrantasi.. , Kediri : Djajati. Dilanjutkan Bu Oxa memanggil Team Madiun , Madiunity : \"Gerak Gempur Glory..!!\". Kemudian All Manager memanggil all Team \"MANDIRI\", dijawab All Team : Mandiri \" READY FOR BRAND NEW DAY\". \"Bangga Sampoerna\""]
 ].map(a=>Object.fromEntries(F.map((k,i)=>[k,a[i]])));
 
 const $=id=>document.getElementById(id);
